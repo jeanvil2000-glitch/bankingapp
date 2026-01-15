@@ -1,0 +1,46 @@
+body {
+    font-family: Arial, sans-serif;
+    background-image: url('Background2.0.webp');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    margin: 0;
+    padding: 0;
+    height: 100vh; /* Ensure body takes up full viewport height */
+    display: flex;
+    justify-content: center; /* Center content horizontally */
+    align-items: center; /* Center content vertically */
+}
+
+.section {
+    background-color: rgba(255, 255, 255, 0.9);
+    padding: 20px; /* Maintained padding for good spacing */
+    border-radius: 15px; /* Smoother rounded edges */
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.2); 
+    max-width: 2000%; /* Ensures the section doesn't get too wide */
+    width: 200%; /* Ensures it adjusts fluidly */
+    box-sizing: border-box; /* Ensure padding is included within the width */
+    text-align: center; 
+    margin-left: -50%;
+}
+
+/* Make the labels bold and align them to the left */
+.settings-form label {
+    font-weight: bold;
+    text-align:inherit;
+    display: block; /* Ensures the label takes up the full width and aligns left */
+    margin-bottom: 5px; /* Adds some space between the label and the input box */
+}
+
+.settings-form input[type="text"], .settings-form input[type="email"], .settings-form input[type="password"] {
+    width: 100%; 
+    padding: 10px; 
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box; 
+}
+
+.settings-form input[type="submit"] {
+    padding: 10px 20px;
+    background-color: #007BFF;
+    color: white;

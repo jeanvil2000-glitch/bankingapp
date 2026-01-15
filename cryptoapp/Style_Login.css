@@ -1,0 +1,84 @@
+body {
+    font-family: Arial, sans-serif;
+    background-image: url('Background2.0.webp');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+.navbar {
+    background-color: #1f2937; /* Background color */
+    padding: 4px 20px;        /* Padding around the links */
+    width: 100%;               /* Full width of the viewport */
+    top: 0;                    /* Stick to the top */
+    position: fixed;           /* Optional: keeps the navbar fixed to the top even when scrolling */
+    z-index: 1000;             /* Ensures the navbar stays above other elements */
+    display: flex;             /* Flexbox for horizontal alignment */
+    justify-content: left;   /* Center the links horizontally */
+}
+
+/* Style for navigation links */
+.navbar a {
+    color: #f5f5f5;             /* Text color */
+    padding: 10px 20px;          /* Spacing around each link */
+    text-decoration: none;       /* Remove underline from links */
+    text-transform: uppercase;   /* Uppercase text */
+    font-weight: 600;            /* Bold text */
+    margin: 0 15px;              /* Spacing between links */
+    transition: color 0.3s ease; /* Smooth hover transition */
+}
+
+.navbar a:hover {
+    color: #f9c74f; /* Color change on hover */
+}
+
+.login-container {
+    background-color: rgba(255, 255, 255, 0.9);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    max-width: 400px; 
+    width: 100%; 
+    box-sizing: border-box; 
+}
+
+.login-container h2 {
+    margin-bottom: 30px;
+    text-align: center;
+}
+
+.login-container label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+    text-align: left; 
+}
+
+.login-container input[type="text"],
+.login-container input[type="password"] {
+    width: 100%; 
+    padding: 10px; 
+    margin-bottom: 15px; 
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box; 
+}
+
+.login-container button {
+    width: 100%; 
+    padding: 10px;
+    background-color: #007BFF;
+    border: none;
+    color: white;
+    font-size: 16px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.login-container button:hover {
+    background-color: #0056b3; 
+}

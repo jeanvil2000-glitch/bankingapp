@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login</title>
+    <link rel="stylesheet" href="Style_Login.css">
+    <link rel="stylesheet" href="0mobile.css">
+
+    <script>
+        function login(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            // Hardcoded admin credentials for demo purposes
+            const adminUsername = 'username';
+            const adminPassword = 'password';
+
+            if (username === adminUsername && password === adminPassword) {
+                // Set the adminLoggedIn flag in localStorage
+                localStorage.setItem('adminLoggedIn', 'true');
+                
+                // Redirect to the admin page
+                window.location.href = 'adminpage.html';
+            } else {
+                alert('Invalid username or password');
+            }
+        }
+    </script>
+</head>
+<body>
+
+
+
+
+
+    <div class="login-container">
+        <h2>Admin Login</h2>
+        <form id="login-form" onsubmit="login(event)">
+            <label for="username">Username:</label>
+            <input type="text" id="username" name="username" required>
+
+            <label for="password">Password:</label>
+            <input type="password" id="password" name="password" required>
+
+            <input type="submit" value="Login">
+        </form>
+    </div>
+
+    <script src="/json and js files for test website/server.js"></script>
+</body>
+</html>

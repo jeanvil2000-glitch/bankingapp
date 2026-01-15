@@ -1,0 +1,32 @@
+access to games and movies   
+
+
+
+How to Use This System
+Create a folder named minecraft-server
+
+Inside this folder, create the files as shown above
+
+Open login.html in a web browser
+
+Use one of the test accounts:
+
+Username: minecrafter, Password: diamond123
+
+Username: creeperhunter, Password: boom123
+
+Username: enderwalker, Password: pearl456
+
+This system simulates a Minecraft server login with a clean, themed interface. The server.js file contains the user data and authentication logic, while the CSS files provide the Minecraft-themed styling.
+
+
+
+minecraft-server/
+├── login.html
+├── account.html
+├── styles/
+│   ├── login.css
+│   └── account.css
+└── server.js
+
+

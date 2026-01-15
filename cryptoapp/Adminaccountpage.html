@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administrator Page</title>
+    <link rel="stylesheet" href="Style_AdminPage.css">
+    <link rel="stylesheet" href="0mobile.css">
+    
+    <!-- Check if admin is logged in -->
+    <script>
+        if (!localStorage.getItem('adminLoggedIn')) {
+            window.location.href = 'adminlogin.html'; // Redirect to login if not logged in
+        }
+    </script>
+    
+    <script>
+        let stocks = [];
+
+        function createStock(event) {
+            event.preventDefault();
+            const companyName = document.getElementById('company-name').value;
+            const stockTicker = document.getElementById('stock-ticker').value;
+            const volume = parseInt(document.getElementById('volume').value);
+            const initialPrice = parseFloat(document.getElementById('initial-price').value);
+
+            if (companyName && stockTicker && !isNaN(volume) && !isNaN(initialPrice)) {
+                const stock = {
+                    companyName,
+                    stockTicker,
+                    volume,
+                    initialPrice,
+                    currentPrice: initialPrice,
+                    openingPrice: initialPrice,
+                    high: initialPrice,
+                    low: initialPrice
+                };
+                stocks.push(stock);
+                displayStocks();
+                document.getElementById('stock-message').innerText = `Stock "${companyName}" with ticker "${stockTicker}" created successfully!`;
+                document.getElementById('create-stock-form').reset();
+            } else {
+                alert('Please fill in all fields correctly.');
+            }
+        }
+
+        function displayStocks() {
+            const stockList = document.getElementById('stock-list');
+            stockList.innerHTML = '';
+            stocks.forEach(stock => {
+                const marketCap = (stock.currentPrice * stock.volume).toFixed(2);
+                stockList.innerHTML += `
+                    <tr>
+                        <td>${stock.companyName}</td>
+                        <td>${stock.stockTicker}</td>
+                        <td>${stock.currentPrice.toFixed(2)}</td>
+                        <td>${stock.volume}</td>
+                        <td>${marketCap}</td>
+                        <td>${stock.openingPrice.toFixed(2)}</td>
+                        <td>${stock.high.toFixed(2)}</td>
+                        <td>${stock.low.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function changeMarketHours(event) {
+            event.preventDefault();
+            const openTime = document.getElementById('open-time').value;
+            const closeTime = document.getElementById('close-time').value;
+
+            if (openTime && closeTime) {
+                document.getElementById('market-hours-message').innerText = `Market hours updated to ${openTime} - ${closeTime}.`;
+            } else {
+                alert('Please set both open and close times.');
+            }
+        }
+
+        function updateMarketSchedule(event) {
+            event.preventDefault();
+            const weekdays = document.getElementById('weekdays').checked;
+            const holidays = document.getElementById('holidays').checked;
+
+            let scheduleMessage = 'Market schedule updated: ';
+            if (weekdays) scheduleMessage += 'Open on weekdays. ';
+            if (holidays) scheduleMessage += 'Closed on holidays.';
+
+            document.getElementById('market-schedule-message').innerText = scheduleMessage;
+        }
+
+        function randomPriceFluctuation() {
+            stocks.forEach(stock => {
+                const change = (Math.random() - 0.5) * 2;
+                stock.currentPrice += change;
+                if (stock.currentPrice > stock.high) stock.high = stock.currentPrice;
+                if (stock.currentPrice < stock.low) stock.low = stock.currentPrice;
+            });
+            displayStocks();
+        }
+
+        setInterval(randomPriceFluctuation, 5000);
+    </script>
+</head>
+<body>
+    <div class="navbar">
+        <a href="adminpage.html">Admin Home</a>
+        
+        <!-- Logout link -->
+        <a href="#" onclick="logout()" class="logout">Logout</a>
+        
+        <script>
+            function logout() {
+                localStorage.removeItem('adminLoggedIn');
+                window.location.href = 'adminlogin.html'; // Redirect to login page after logout
+            }
+        </script>
+    </div>
+
+    <div class="content">
+        <!-- Create New Stock Section -->
+        <div class="section">
+            <h2>Create New Stock</h2>
+            <form id="create-stock-form" onsubmit="createStock(event)">
+                <label for="company-name">Company Name:</label>
+                <input type="text" id="company-name" name="company-name" required>
+
+                <label for="stock-ticker">Stock Ticker:</label>
+                <input type="text" id="stock-ticker" name="stock-ticker" required>
+
+                <label for="volume">Volume (Total Shares):</label>
+                <input type="number" id="volume" name="volume" min="1" required>
+
+                <label for="initial-price">Initial Price (per Share):</label>
+                <input type="number" id="initial-price" name="initial-price" min="0.01" step="0.01" required>
+
+                <input type="submit" value="Create Stock">
+            </form>
+            <div id="stock-message" class="message-box"></div>
+        </div>
+
+        <!-- Display Available Stocks Section -->
+        <div class="section">
+            <h2>Available Stocks</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Company Name</th>
+                        <th>Stock Ticker</th>
+                        <th>Price</th>
+                        <th>Volume</th>
+                        <th>Market Cap</th>
+                        <th>Opening Price</th>
+                        <th>High</th>
+                        <th>Low</th>
+                    </tr>
+                </thead>
+                <tbody id="stock-list"></tbody>
+            </table>
+        </div>
+
+        <!-- Change Market Hours Section -->
+        <div class="section">
+            <h2>Change Market Hours</h2>
+            <form onsubmit="changeMarketHours(event)">
+                <label for="open-time">Market Open Time:</label>
+                <input type="time" id="open-time" name="open-time" required>
+
+                <label for="close-time">Market Close Time:</label>
+                <input type="time" id="close-time" name="close-time" required>
+
+                <input type="submit" value="Update Market Hours">
+            </form>
+            <div id="market-hours-message" class="message-box"></div>
+        </div>
+
+        <!-- Change Market Schedule Section -->
+        <div class="section">
+            <h2>Change Market Schedule</h2>
+            <form onsubmit="updateMarketSchedule(event)">
+                <label>
+                    <input type="checkbox" id="weekdays" name="weekdays" checked>
+                    Open on Weekdays
+                </label>
+                <label>
+                    <input type="checkbox" id="holidays" name="holidays">
+                    Closed on Holidays
+                </label>
+
+                <input type="submit" value="Update Market Schedule">
+            </form>
+            <div id="market-schedule-message" class="message-box"></div>
+        </div>
+    </div>
+
+    <div class="clock-container">
+        <h1 id="clock"></h1>
+    </div>
+
+    <script src="Clock.js"></script>
+    <script src="frontend.js"></script>
+    <script src="/json and js files for test website/server.js"></script>
+</body>
+</html>

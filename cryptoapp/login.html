@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login page</title>
+    <link rel="stylesheet" href="Style_Login.css">
+    <link rel="stylesheet" href="0mobile.css">
+
+    <style>
+        .main-container {
+            display: flex;
+            justify-content: center;
+            gap: 50px;
+            padding: 300px 20px 40px; /* Increased top padding significantly to lower the content */
+            max-width: 1200px;
+            margin: 0 auto;
+            align-items: flex-start;
+        }
+        
+        .create-account-container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            width: 400px;
+        }
+        
+        .create-account-container h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: #333;
+        }
+        
+        .form-row {
+            margin-bottom: 15px;
+        }
+        
+        .form-row label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .form-row input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        .form-row input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        .create-account-btn {
+            width: 100%;
+            padding: 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .create-account-btn:hover {
+            background: #45a049;
+        }
+        
+        #create-account-message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            text-align: center;
+            display: none;
+        }
+        
+        .message-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <a href="index.html">Home</a> <!-- Link to the homepage -->
+    </div>
+    
+    <!-- Main Container with Login and Create Account Side by Side -->
+    <div class="main-container">
+        <!-- Original Login Container (Completely Unchanged) -->
+        <div class="login-container">
+            <h2>Login</h2>
+            <form id="loginForm">
+                <label for="username">Username:</label>
+                <input type="text" id="username" name="username" required>
+                
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" required>
+                
+                <button type="submit">Login</button>
+            </form>
+            <div id="login-message" style="margin-top: 15px; color: red; display: none;"></div>
+        </div>
+
+        <!-- New Create Account Section -->
+        <div class="create-account-container">
+            <h2>Create Account</h2>
+            <form id="createAccountForm">
+                <div class="form-row">
+                    <label for="first-name">First Name:</label>
+                    <input type="text" id="first-name" name="first-name" required>
+                </div>
+                
+                <div class="form-row">
+                    <label for="last-name">Last Name:</label>
+                    <input type="text" id="last-name" name="last-name" required>
+                </div>
+                
+                <div class="form-row">
+                    <label for="phone">Phone Number:</label>
+                    <input type="tel" id="phone" name="phone" required>
+                </div>
+                
+                <div class="form-row">
+                    <label for="address">Address:</label>
+                    <input type="text" id="address" name="address" required>
+                </div>
+                
+                
+                
+                
+                
+                 <div class="form-row">
+                    <label for="address">Comment:</label>
+                    <input type="text" id="address" name="address" required>
+                </div>
+                
+                 <div class="form-row">
+                    <label for="address">Company or personal:</label>
+                    <input type="text" id="address" name="address" required>
+                </div>
+                
+                 <div class="form-row">
+                    <label for="address"> how many employees:</label>
+                    <input type="text" id="address" name="address" required>
+                </div>
+                
+                
+                
+                
+                
+                
+                <div class="form-row">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="form-row">
+                    <label for="new-username">Username:</label>
+                    <input type="text" id="new-username" name="new-username" required>
+                </div>
+                
+                <div class="form-row">
+                    <label for="new-password">Password:</label>
+                    <input type="password" id="new-password" name="new-password" required>
+                </div>
+                
+                <div class="form-row">
+                    <label for="confirm-password">Confirm Password:</label>
+                    <input type="password" id="confirm-password" name="confirm-password" required>
+                </div>
+                
+                <button type="submit" class="create-account-btn">Create Account</button>
+            </form>
+            <div id="create-account-message"></div>
+        </div>
+    </div>
+
+    <script>
+        // Original Login Script (Unchanged)
+        document.getElementById('loginForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const messageDiv = document.getElementById('login-message');
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    // Store user session
+                    localStorage.setItem('user', JSON.stringify(result.user));
+                    window.location.href = 'AccountPage.html';
+                } else {
+                    messageDiv.textContent = result.message || 'Login failed';
+                    messageDiv.style.display = 'block';
+                }
+            } catch (error) {
+                messageDiv.textContent = 'Network error. Please try again.';
+                messageDiv.style.display = 'block';
+            }
+        });
+
+        // Check if user is already logged in
+        if (localStorage.getItem('user')) {
+            window.location.href = 'AccountPage.html';
+        }
+
+        // New Create Account Script
+        document.getElementById('createAccountForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            const formData = {
+                firstName: document.getElementById('first-name').value,
+                lastName: document.getElementById('last-name').value,
+                phone: document.getElementById('phone').value,
+                address: document.getElementById('address').value,
+                email: document.getElementById('email').value,
+                username: document.getElementById('new-username').value,
+                password: document.getElementById('new-password').value,
+                confirmPassword: document.getElementById('confirm-password').value
+            };
+            
+            const messageDiv = document.getElementById('create-account-message');
+
+            // Basic validation
+            if (formData.password !== formData.confirmPassword) {
+                messageDiv.textContent = 'Passwords do not match!';
+                messageDiv.className = 'message-error';
+                messageDiv.style.display = 'block';
+                return;
+            }
+
+            if (formData.password.length < 6) {
+                messageDiv.textContent = 'Password must be at least 6 characters long!';
+                messageDiv.className = 'message-error';
+                messageDiv.style.display = 'block';
+                return;
+            }
+
+            try {
+                const response = await fetch('/create-account', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    messageDiv.textContent = 'Account created successfully! You can now login.';
+                    messageDiv.className = 'message-success';
+                    messageDiv.style.display = 'block';
+                    
+                    // Clear the form
+                    document.getElementById('createAccountForm').reset();
+                    
+                    // Auto-fill login form with new username
+                    document.getElementById('username').value = formData.username;
+                } else {
+                    messageDiv.textContent = result.message || 'Account creation failed';
+                    messageDiv.className = 'message-error';
+                    messageDiv.style.display = 'block';
+                }
+            } catch (error) {
+                messageDiv.textContent = 'Network error. Please try again.';
+                messageDiv.className = 'message-error';
+                messageDiv.style.display = 'block';
+            }
+        });
+    </script>
+    
+</body>
+</html>

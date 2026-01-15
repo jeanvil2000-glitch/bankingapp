@@ -1,0 +1,371 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Page</title>
+    <link rel="stylesheet" href="Style_TestingAccntPage.css">
+    <link rel="stylesheet" href="0mobile.css">
+
+    <script>
+        let balance = 1000.00; // Starting balance
+        let portfolio = {
+            stocks: {},
+            crypto: {}
+        };
+        let transactionHistory = [];
+
+        // Check authentication on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            const user = JSON.parse(localStorage.getItem('user'));
+            if (!user) {
+                window.location.href = 'login.html';
+                return;
+            }
+            
+            // Load user data from server
+            loadUserData();
+            document.getElementById('balance-display').innerText = balance.toFixed(2);
+            updatePortfolioDisplay();
+            updateTransactionHistory();
+        });
+
+        function loadUserData() {
+            // In a real app, this would fetch from server
+            const savedData = localStorage.getItem('userData');
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                balance = data.balance || balance;
+                portfolio = data.portfolio || portfolio;
+                transactionHistory = data.transactionHistory || transactionHistory;
+            }
+        }
+
+        function saveUserData() {
+            const userData = {
+                balance,
+                portfolio,
+                transactionHistory
+            };
+            localStorage.setItem('userData', JSON.stringify(userData));
+        }
+
+        function addTransaction(type, symbol, quantity, price, total) {
+            const transaction = {
+                id: Date.now(),
+                type,
+                symbol,
+                quantity,
+                price,
+                total,
+                timestamp: new Date().toLocaleString()
+            };
+            transactionHistory.unshift(transaction);
+            updateTransactionHistory();
+            saveUserData();
+        }
+
+        function updateBalance(amount) {
+            balance += amount;
+            document.getElementById('balance-display').innerText = balance.toFixed(2);
+            saveUserData();
+        }
+
+        function depositCash(event) {
+            event.preventDefault();
+            const depositAmount = parseFloat(document.getElementById('deposit-amount').value);
+            if (!isNaN(depositAmount) && depositAmount > 0) {
+                updateBalance(depositAmount);
+                document.getElementById('deposit-amount').value = '';
+                document.getElementById('deposit-message').innerText = `Cash amount ($${depositAmount.toFixed(2)}) deposited successfully!`;
+                addTransaction('deposit', 'CASH', 1, depositAmount, depositAmount);
+            }
+        }
+
+        function withdrawCash(event) {
+            event.preventDefault();
+            const withdrawAmount = parseFloat(document.getElementById('withdraw-amount').value);
+            if (!isNaN(withdrawAmount) && withdrawAmount > 0 && withdrawAmount <= balance) {
+                updateBalance(-withdrawAmount);
+                document.getElementById('withdraw-amount').value = '';
+                document.getElementById('withdraw-message').innerText = `Cash amount ($${withdrawAmount.toFixed(2)}) withdrawn successfully!`;
+                addTransaction('withdrawal', 'CASH', 1, withdrawAmount, withdrawAmount);
+            } else if (withdrawAmount > balance) {
+                alert('Insufficient funds!');
+            }
+        }
+
+        function buyStock(event) {
+            event.preventDefault();
+            const stockSymbol = document.getElementById('stock-symbol').value.toUpperCase();
+            const stockPrice = parseFloat(document.getElementById('stock-price').value);
+            const stockQuantity = parseInt(document.getElementById('stock-quantity').value);
+            const totalCost = stockPrice * stockQuantity;
+
+            if (totalCost <= balance) {
+                updateBalance(-totalCost);
+                
+                // Update portfolio
+                if (!portfolio.stocks[stockSymbol]) {
+                    portfolio.stocks[stockSymbol] = { quantity: 0, avgPrice: 0 };
+                }
+                const currentAvg = portfolio.stocks[stockSymbol].avgPrice;
+                const currentQty = portfolio.stocks[stockSymbol].quantity;
+                const newQty = currentQty + stockQuantity;
+                portfolio.stocks[stockSymbol].avgPrice = ((currentAvg * currentQty) + totalCost) / newQty;
+                portfolio.stocks[stockSymbol].quantity = newQty;
+
+                document.getElementById('buy-sell-message').innerText = `Bought ${stockQuantity} shares of ${stockSymbol} at $${stockPrice.toFixed(2)} each for a total of $${totalCost.toFixed(2)}.`;
+                addTransaction('buy_stock', stockSymbol, stockQuantity, stockPrice, totalCost);
+                updatePortfolioDisplay();
+                clearStockForm();
+            } else {
+                alert('Insufficient funds to complete this purchase!');
+            }
+        }
+
+        function sellStock(event) {
+            event.preventDefault();
+            const stockSymbol = document.getElementById('stock-symbol').value.toUpperCase();
+            const stockPrice = parseFloat(document.getElementById('stock-price').value);
+            const stockQuantity = parseInt(document.getElementById('stock-quantity').value);
+            const totalRevenue = stockPrice * stockQuantity;
+
+            if (!portfolio.stocks[stockSymbol] || portfolio.stocks[stockSymbol].quantity < stockQuantity) {
+                alert('Insufficient shares to sell!');
+                return;
+            }
+
+            updateBalance(totalRevenue);
+            
+            // Update portfolio
+            portfolio.stocks[stockSymbol].quantity -= stockQuantity;
+            if (portfolio.stocks[stockSymbol].quantity === 0) {
+                delete portfolio.stocks[stockSymbol];
+            }
+
+            document.getElementById('buy-sell-message').innerText = `Sold ${stockQuantity} shares of ${stockSymbol} at $${stockPrice.toFixed(2)} each for a total of $${totalRevenue.toFixed(2)}.`;
+            addTransaction('sell_stock', stockSymbol, stockQuantity, stockPrice, totalRevenue);
+            updatePortfolioDisplay();
+            clearStockForm();
+        }
+
+        function buyCrypto(event) {
+            event.preventDefault();
+            const cryptoSymbol = document.getElementById('crypto-symbol').value.toUpperCase();
+            const cryptoPrice = parseFloat(document.getElementById('crypto-price').value);
+            const cryptoQuantity = parseFloat(document.getElementById('crypto-quantity').value);
+            const totalCost = cryptoPrice * cryptoQuantity;
+
+            if (totalCost <= balance) {
+                updateBalance(-totalCost);
+                
+                // Update portfolio
+                if (!portfolio.crypto[cryptoSymbol]) {
+                    portfolio.crypto[cryptoSymbol] = { quantity: 0, avgPrice: 0 };
+                }
+                const currentAvg = portfolio.crypto[cryptoSymbol].avgPrice;
+                const currentQty = portfolio.crypto[cryptoSymbol].quantity;
+                const newQty = currentQty + cryptoQuantity;
+                portfolio.crypto[cryptoSymbol].avgPrice = ((currentAvg * currentQty) + totalCost) / newQty;
+                portfolio.crypto[cryptoSymbol].quantity = newQty;
+
+                document.getElementById('crypto-message').innerText = `Bought ${cryptoQuantity} ${cryptoSymbol} at $${cryptoPrice.toFixed(2)} each for a total of $${totalCost.toFixed(2)}.`;
+                addTransaction('buy_crypto', cryptoSymbol, cryptoQuantity, cryptoPrice, totalCost);
+                updatePortfolioDisplay();
+                clearCryptoForm();
+            } else {
+                alert('Insufficient funds to complete this purchase!');
+            }
+        }
+
+        function sellCrypto(event) {
+            event.preventDefault();
+            const cryptoSymbol = document.getElementById('crypto-symbol').value.toUpperCase();
+            const cryptoPrice = parseFloat(document.getElementById('crypto-price').value);
+            const cryptoQuantity = parseFloat(document.getElementById('crypto-quantity').value);
+            const totalRevenue = cryptoPrice * cryptoQuantity;
+
+            if (!portfolio.crypto[cryptoSymbol] || portfolio.crypto[cryptoSymbol].quantity < cryptoQuantity) {
+                alert('Insufficient crypto to sell!');
+                return;
+            }
+
+            updateBalance(totalRevenue);
+            
+            // Update portfolio
+            portfolio.crypto[cryptoSymbol].quantity -= cryptoQuantity;
+            if (portfolio.crypto[cryptoSymbol].quantity === 0) {
+                delete portfolio.crypto[cryptoSymbol];
+            }
+
+            document.getElementById('crypto-message').innerText = `Sold ${cryptoQuantity} ${cryptoSymbol} at $${cryptoPrice.toFixed(2)} each for a total of $${totalRevenue.toFixed(2)}.`;
+            addTransaction('sell_crypto', cryptoSymbol, cryptoQuantity, cryptoPrice, totalRevenue);
+            updatePortfolioDisplay();
+            clearCryptoForm();
+        }
+
+        function updatePortfolioDisplay() {
+            const portfolioSection = document.getElementById('portfolio');
+            
+            let stocksHTML = '<h3>Stocks</h3>';
+            if (Object.keys(portfolio.stocks).length === 0) {
+                stocksHTML += '<p>No stocks owned</p>';
+            } else {
+                for (const [symbol, data] of Object.entries(portfolio.stocks)) {
+                    stocksHTML += `<p>${symbol}: ${data.quantity} shares (Avg: $${data.avgPrice.toFixed(2)})</p>`;
+                }
+            }
+            
+            let cryptoHTML = '<h3>Cryptocurrencies</h3>';
+            if (Object.keys(portfolio.crypto).length === 0) {
+                cryptoHTML += '<p>No cryptocurrencies owned</p>';
+            } else {
+                for (const [symbol, data] of Object.entries(portfolio.crypto)) {
+                    cryptoHTML += `<p>${symbol}: ${data.quantity} coins (Avg: $${data.avgPrice.toFixed(2)})</p>`;
+                }
+            }
+            
+            portfolioSection.innerHTML = `<h2>Your Current Portfolio</h2>${stocksHTML}${cryptoHTML}`;
+        }
+
+        function updateTransactionHistory() {
+            const transactionsSection = document.getElementById('transactions');
+            let transactionsHTML = '<h2>Your Transaction History</h2>';
+            
+            if (transactionHistory.length === 0) {
+                transactionsHTML += '<p>No transactions yet</p>';
+            } else {
+                transactionsHTML += '<div class="transaction-list">';
+                transactionHistory.slice(0, 10).forEach(transaction => {
+                    transactionsHTML += `
+                        <div class="transaction-item">
+                            <strong>${transaction.type.toUpperCase()}</strong> - 
+                            ${transaction.symbol} - 
+                            Qty: ${transaction.quantity} - 
+                            Price: $${transaction.price.toFixed(2)} - 
+                            Total: $${transaction.total.toFixed(2)} - 
+                            ${transaction.timestamp}
+                        </div>
+                    `;
+                });
+                transactionsHTML += '</div>';
+            }
+            
+            transactionsSection.innerHTML = transactionsHTML;
+        }
+
+        function clearStockForm() {
+            document.getElementById('stock-symbol').value = '';
+            document.getElementById('stock-price').value = '';
+            document.getElementById('stock-quantity').value = '';
+        }
+
+        function clearCryptoForm() {
+            document.getElementById('crypto-symbol').value = '';
+            document.getElementById('crypto-price').value = '';
+            document.getElementById('crypto-quantity').value = '';
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            localStorage.removeItem('userData');
+            window.location.href = 'Login.html';
+        }
+    </script>
+</head>
+<body>
+    <div class="navbar">
+        <a href="#portfolio">Current Portfolio</a>
+        <a href="#transactions">Transaction History</a>
+        <a href="#" class="Log Out" onclick="logout()">Log out</a>
+    </div>
+
+    <!-- Stock Ticker Integration -->
+    <div class="ticker-wrapper">
+        <div class="ticker">
+            <div class="ticker-item">AAPL: <span>$180.54</span></div>
+            <div class="ticker-item">GOOGL: <span>$2741.90</span></div>
+            <div class="ticker-item">AMZN: <span>$3451.74</span></div>
+            <div class="ticker-item">MSFT: <span>$289.67</span></div>
+            <div class="ticker-item">TSLA: <span>$720.88</span></div>
+            <div class="ticker-item">NFLX: <span>$592.39</span></div>
+        </div>
+    </div>
+    
+    <div class="content">
+        <div id="portfolio" class="section">
+            <h2>Your Current Portfolio</h2>
+            <p>Loading your portfolio...</p>
+        </div>
+
+        <div id="transactions" class="section">
+            <h2>Your Transaction History</h2>
+            <p>Loading your transactions...</p>
+        </div>
+
+        <div id="cash-account" class="section">
+            <h2>Cash Account</h2>
+            <div class="cash-actions">
+                <h3>Deposit Cash</h3>
+                <form onsubmit="depositCash(event)">
+                    <label for="deposit-amount">Amount:</label>
+                    <input type="number" id="deposit-amount" name="deposit-amount" min="0.01" step="0.01" required>
+                    <input type="submit" value="Deposit">
+                </form>
+                <div id="deposit-message" class="message-box"></div>
+            </div>
+
+            <div class="cash-actions">
+                <h3>Withdraw Cash</h3>
+                <form onsubmit="withdrawCash(event)">
+                    <label for="withdraw-amount">Amount:</label>
+                    <input type="number" id="withdraw-amount" name="withdraw-amount" min="0.01" step="0.01" required>
+                    <input type="submit" value="Withdraw">
+                </form>
+                <div class="balance-box">
+                    Current Balance: $<span id="balance-display">0.00</span>
+                </div>
+                <div id="withdraw-message" class="message-box"></div>
+            </div>
+
+            <div class="cash-actions">
+                <h3>Funds from Sold Stocks</h3>
+                <p>When you sell stocks or cryptocurrencies, the funds will automatically be deposited into your cash account.</p>
+            </div>
+        </div>
+
+        <!-- New section for buying/selling stocks -->
+        <div id="buy-sell-stock" class="section">
+            <h2>Buy/Sell Stocks</h2>
+            <form onsubmit="buyStock(event)">
+                <label for="stock-symbol">Stock Symbol:</label>
+                <input type="text" id="stock-symbol" name="stock-symbol" required>
+                <label for="stock-price">Price per Share:</label>
+                <input type="number" id="stock-price" name="stock-price" min="0.01" step="0.01" required>
+                <label for="stock-quantity">Quantity:</label>
+                <input type="number" id="stock-quantity" name="stock-quantity" min="1" required>
+                <input type="submit" value="Buy">
+                <button type="button" onclick="sellStock(event)">Sell</button>
+            </form>
+            <div id="buy-sell-message" class="message-box"></div>
+        </div>
+
+        <!-- New section for buying/selling cryptocurrencies -->
+        <div id="buy-sell-crypto" class="section">
+            <h2>Buy/Sell Cryptocurrencies</h2>
+            <form onsubmit="buyCrypto(event)">
+                <label for="crypto-symbol">Cryptocurrency Symbol (e.g., BTC, ETH):</label>
+                <input type="text" id="crypto-symbol" name="crypto-symbol" required>
+                <label for="crypto-price">Price per Coin:</label>
+                <input type="number" id="crypto-price" name="crypto-price" min="0.01" step="0.01" required>
+                <label for="crypto-quantity">Quantity:</label>
+                <input type="number" id="crypto-quantity" name="crypto-quantity" min="0.01" step="0.01" required>
+                <input type="submit" value="Buy">
+                <button type="button" onclick="sellCrypto(event)">Sell</button>
+            </form>
+            <div id="crypto-message" class="message-box"></div>
+        </div>
+    </div>
+</body>
+</html>

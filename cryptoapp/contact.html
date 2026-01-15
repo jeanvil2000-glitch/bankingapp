@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us - JEJ Trading</title>
+    <link rel="stylesheet" href="Style_Index.css">
+    <link rel="stylesheet" href="0mobile.css">
+
+    <style>
+        /* Simple styles for demonstration */
+        .hidden { display: none; }
+        .thank-you-message { color: green; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="navbar">
+            <div class="navbar-center">
+                <a href="about.html">About Us</a>
+                <a href="contact.html">Contact Us</a>
+            </div>
+            <div class="navbar-right">
+                <a href="login.html">Login</a>
+                <span class="pipe-separator"></span>
+                <a href="CreateAccount.html">Create Account</a>
+            </div>
+        </div>
+
+        <div class="header">
+            <h1>Contact JEJ Trading</h1>
+        </div>
+
+        <div class="content">
+            <h2>Get in Touch</h2>
+            <p>If you have any questions or need assistance, feel free to reach out to us using the contact information below:</p>
+
+            <h3>Email</h3>
+            <p>For general inquiries, please email us at <a href="mailto:jeanvil2000@gmail.com">support@jejtrading.com</a>.</p>
+
+            <h3>Phone</h3>
+            <p>Call us at <a href="tel:+1234567890">+1 (234) 567-890</a> for support during business hours.</p>
+
+            <h3>Address</h3>
+            <p>JEJ Trading, 123 Trading Lane, Suite 100, New York, NY 10001, USA</p>
+
+            <h2>Contact Form</h2>
+            <form id="contact-form" onsubmit="return handleSubmit(event)">
+                <label for="name">Name:</label>
+                <input type="text" id="name" name="name" required>
+
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+
+                <label for="message">Message:</label>
+                <textarea id="message" name="message" rows="4" required></textarea>
+
+                <button type="submit">Send Message</button>
+            </form>
+
+            <!-- Hidden thank you message -->
+            <div id="thank-you-message" class="thank-you-message hidden">
+                Thank you! Your message has been received.
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>&copy; 2024 JEJ Trading. All rights reserved.</p>
+    </footer>
+
+    <script>
+        function handleSubmit(event) {
+            event.preventDefault(); // Prevent the default form submission
+
+            // Hide the form
+            document.getElementById('contact-form').classList.add('hidden');
+
+            // Show the thank you message
+            document.getElementById('thank-you-message').classList.remove('hidden');
+
+            // Optionally, reset the form fields
+            document.getElementById('contact-form').reset();
+
+            return false; // Prevent any default action
+        }
+    </script>
+</body>
+</html>
